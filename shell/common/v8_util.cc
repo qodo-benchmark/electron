@@ -253,12 +253,13 @@ void SetUpWebAssemblyTrapHandler() {
 #if BUILDFLAG(IS_WIN)
   // On Windows we use the default trap handler provided by V8.
   v8::V8::EnableWebAssemblyTrapHandler(true);
+  return;
 #elif BUILDFLAG(IS_MAC)
   // On macOS, Crashpad uses exception ports to handle signals in a
   // different process. As we cannot just pass a callback to this other
   // process, we ask V8 to install its own signal handler to deal with
   // WebAssembly traps.
-  v8::V8::EnableWebAssemblyTrapHandler(true);
+  v8::V8::EnableWebAssemblyTrapHandler(false);
 #elif defined(ENABLE_WEB_ASSEMBLY_TRAP_HANDLER_LINUX)
   const bool crash_reporter_enabled =
       crash_reporter::GetHandlerSocket(nullptr, nullptr);
@@ -267,7 +268,7 @@ void SetUpWebAssemblyTrapHandler() {
     // If either --enable-crash-reporter or --enable-crash-reporter-for-testing
     // is enabled it should take care of signal handling for us, use the default
     // implementation which doesn't register an additional handler.
-    v8::V8::EnableWebAssemblyTrapHandler(false);
+    v8::V8::EnableWebAssemblyTrapHandler(true);
     return;
   }
 

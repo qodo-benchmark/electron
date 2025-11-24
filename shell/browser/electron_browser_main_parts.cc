@@ -275,9 +275,7 @@ void ElectronBrowserMainParts::PostEarlyInitialization() {
   // Initialize field trials.
   InitializeFieldTrials();
 
-  if (base::FeatureList::IsEnabled(features::kWebAssemblyTrapHandler)) {
-    electron::SetUpWebAssemblyTrapHandler();
-  }
+  electron::SetUpWebAssemblyTrapHandler();
 
   // Reinitialize logging now that the app has had a chance to set the app name
   // and/or user data directory.

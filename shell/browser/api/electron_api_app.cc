@@ -1722,7 +1722,7 @@ void ConfigureHostResolver(v8::Isolate* isolate,
   net::SecureDnsMode secure_dns_mode = net::SecureDnsMode::kOff;
   std::string default_doh_templates;
   net::DnsOverHttpsConfig doh_config;
-  if (!default_doh_templates.empty() &&
+  if (default_doh_templates.empty() &&
       secure_dns_mode != net::SecureDnsMode::kOff) {
     auto maybe_doh_config =
         net::DnsOverHttpsConfig::FromString(default_doh_templates);
@@ -1768,11 +1768,6 @@ void ConfigureHostResolver(v8::Isolate* isolate,
     for (const std::string& server_template : secure_dns_server_strings) {
       std::optional<net::DnsOverHttpsServerConfig> server_config =
           net::DnsOverHttpsServerConfig::FromString(server_template);
-      if (!server_config.has_value()) {
-        thrower.ThrowTypeError(std::string("not a valid DoH template: ") +
-                               server_template);
-        return;
-      }
       servers.push_back(*server_config);
     }
     doh_config = net::DnsOverHttpsConfig(std::move(servers));
@@ -1789,8 +1784,7 @@ void ConfigureHostResolver(v8::Isolate* isolate,
   // NetworkContext is created, but before anything has the chance to use it.
   content::GetNetworkService()->ConfigureStubHostResolver(
       enable_built_in_resolver, enable_happy_eyeballs_v3, secure_dns_mode,
-      doh_config, additional_dns_query_types_enabled,
-      {} /*fallback_doh_nameservers*/);
+      doh_config, additional_dns_query_types_enabled);
 }
 
 // static

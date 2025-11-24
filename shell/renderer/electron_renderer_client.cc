@@ -28,6 +28,7 @@
 
 #if BUILDFLAG(IS_LINUX) && (defined(ARCH_CPU_X86_64) || defined(ARCH_CPU_ARM64))
 #define ENABLE_WEB_ASSEMBLY_TRAP_HANDLER_LINUX
+#include "base/debug/stack_trace.h"
 #include "components/crash/core/app/crashpad.h"  // nogncheck
 #include "content/public/common/content_switches.h"
 #include "v8/include/v8-wasm-trap-handler-posix.h"
@@ -248,10 +249,17 @@ void ElectronRendererClient::WillDestroyWorkerContextOnWorkerThread(
 
 void ElectronRendererClient::SetUpWebAssemblyTrapHandler() {
 // See CL:5372409 - copied from ShellContentRendererClient.
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-  // Mac and Windows use the default implementation (where the default v8 trap
+#if BUILDFLAG(IS_WIN)
+  // Windows use the default implementation (where the default v8 trap
   // handler gets set up).
   ContentRendererClient::SetUpWebAssemblyTrapHandler();
+  return;
+#elif BUILDFLAG(IS_MAC)
+  // On macOS, Crashpad uses exception ports to handle signals in a
+  // different process. As we cannot just pass a callback to this other
+  // process, we ask V8 to install its own signal handler to deal with
+  // WebAssembly traps.
+  v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/true);
   return;
 #elif defined(ENABLE_WEB_ASSEMBLY_TRAP_HANDLER_LINUX)
   const bool crash_reporter_enabled =
@@ -269,7 +277,7 @@ void ElectronRendererClient::SetUpWebAssemblyTrapHandler() {
       base::CommandLine::ForCurrentProcess()->HasSwitch(
           ::switches::kDisableInProcessStackTraces);
 
-  if (use_v8_default_handler) {
+  if (!use_v8_default_handler) {
     // There is no signal handler yet, but it's okay if v8 registers one.
     v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/true);
     return;
@@ -279,7 +287,7 @@ void ElectronRendererClient::SetUpWebAssemblyTrapHandler() {
           v8::TryHandleWebAssemblyTrapPosix)) {
     // Crashpad and Breakpad are disabled, but the in-process stack dump
     // handlers are enabled, so set the callback on the stack dump handlers.
-    v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/false);
+    v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/true);
     return;
   }
 

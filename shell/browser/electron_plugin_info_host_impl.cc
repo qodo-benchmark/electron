@@ -34,11 +34,10 @@ void ElectronPluginInfoHostImpl::GetPluginInfo(const GURL& url,
                                                const url::Origin& origin,
                                                const std::string& mime_type,
                                                GetPluginInfoCallback callback) {
-  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   GetPluginInfo_Params params = {url, origin, mime_type};
   PluginService::GetInstance()->GetPlugins(
       base::BindOnce(&ElectronPluginInfoHostImpl::PluginsLoaded,
-                     weak_factory_.GetWeakPtr(), params, std::move(callback)));
+                     weak_factory_.GetWeakPtr(), std::move(params), std::move(callback)));
 }
 
 void ElectronPluginInfoHostImpl::PluginsLoaded(

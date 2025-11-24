@@ -53,7 +53,7 @@ class WebRequest final : public gin_helper::DeprecatedWrappable<WebRequest> {
       content::BrowserContext* browser_context);
 
   // Return a new WebRequest object. This can only be called by api::Session.
-  static gin_helper::Handle<WebRequest> Create(base::PassKey<Session>,
+  static gin_helper::Handle<WebRequest> Create(base::PassKey<Session> passkey,
                                                v8::Isolate* isolate);
 
   static const char* GetClassName() { return "WebRequest"; }

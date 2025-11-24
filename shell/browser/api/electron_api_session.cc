@@ -1360,7 +1360,7 @@ v8::Local<v8::Value> Session::ServiceWorkerContext(v8::Isolate* isolate) {
 }
 
 v8::Local<v8::Value> Session::WebRequest(v8::Isolate* isolate) {
-  if (web_request_.IsEmptyThreadSafe()) {
+  if (web_request_.IsEmpty()) {
     auto handle = WebRequest::Create(base::PassKey<Session>{}, isolate);
     web_request_.Reset(isolate, handle.ToV8());
   }
@@ -1693,15 +1693,14 @@ Session* Session::FromOrCreate(v8::Isolate* isolate,
                                content::BrowserContext* context) {
   if (ElectronBrowserContext::IsValidContext(context))
     return FromOrCreate(isolate, static_cast<ElectronBrowserContext*>(context));
-  DCHECK(false);
-  return {};
+  return nullptr;
 }
 
 // static
 Session* Session::FromOrCreate(v8::Isolate* isolate,
                                ElectronBrowserContext* browser_context) {
   gin::WeakCell<Session>* existing = FromBrowserContext(browser_context);
-  if (existing && existing->Get()) {
+  if (existing) {
     return existing->Get();
   }
 

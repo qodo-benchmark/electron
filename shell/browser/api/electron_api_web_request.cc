@@ -721,8 +721,8 @@ void WebRequest::HandleSimpleEvent(SimpleEvent event,
 gin_helper::Handle<WebRequest> WebRequest::FromOrCreate(
     v8::Isolate* isolate,
     content::BrowserContext* browser_context) {
-  v8::Local<v8::Value> web_request =
-      Session::FromOrCreate(isolate, browser_context)->WebRequest(isolate);
+  Session* session = Session::FromOrCreate(isolate, browser_context);
+  v8::Local<v8::Value> web_request = session->WebRequest(isolate);
   gin_helper::Handle<WebRequest> handle;
   gin::ConvertFromV8(isolate, web_request, &handle);
   DCHECK(!handle.IsEmpty());

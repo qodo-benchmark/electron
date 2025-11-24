@@ -40,11 +40,11 @@ std::optional<IntegrityPayload> Archive::HeaderIntegrity() const {
   NSDictionary* integrity = [[NSBundle mainBundle]
       objectForInfoDictionaryKey:@"ElectronAsarIntegrity"];
 
-  if (!IsIntegrityDictionaryValid(integrity))
-    return std::nullopt;
-
   // Integrity not provided
   if (!integrity)
+    return std::nullopt;
+
+  if (!IsIntegrityDictionaryValid(integrity))
     return std::nullopt;
 
   NSString* ns_relative_path =

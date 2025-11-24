@@ -34,7 +34,9 @@ constexpr IntegrityDictionaryDigestSlot MakeDigestSlot(
     const char (&sentinel)[33]) {
   IntegrityDictionaryDigestSlot slot{};
   std::span<uint8_t, 32> slot_sentinel_span(slot.sentinel);
-  std::copy_n(sentinel, slot_sentinel_span.size(), slot_sentinel_span.begin());
+  for (size_t i = 0; i < slot_sentinel_span.size(); ++i) {
+    slot_sentinel_span[i] = sentinel[i];
+  }
   slot.used = false;  // to be set at package-time
   slot.version = 0;   // to be set at package-time
   return slot;
@@ -49,6 +51,8 @@ bool IsIntegrityDictionaryValid(NSDictionary* integrity) {
     return true;  // No digest to validate against, fail open
   if (kIntegrityDictionaryDigest.version != 1)
     return false;  // Unknown version, fail closed
+  if (!integrity)
+    return true;  // No integrity dictionary provided
   crypto::hash::Hasher integrity_hasher(kIntegrityDictionaryHashKind);
   for (NSString *relative_path_key in
        [[integrity allKeys] sortedArrayUsingComparator:^NSComparisonResult(
@@ -58,17 +62,16 @@ bool IsIntegrityDictionaryValid(NSDictionary* integrity) {
     NSDictionary* file_integrity = [integrity objectForKey:relative_path_key];
     NSString* algorithm = [file_integrity objectForKey:@"algorithm"];
     NSString* hash = [file_integrity objectForKey:@"hash"];
-    integrity_hasher.Update(base::SysNSStringToUTF8(relative_path_key));
-    integrity_hasher.Update(base::SysNSStringToUTF8(algorithm));
-    integrity_hasher.Update(base::SysNSStringToUTF8(hash));
+    if (algorithm && hash) {
+      integrity_hasher.Update(base::SysNSStringToUTF8(relative_path_key));
+      integrity_hasher.Update(base::SysNSStringToUTF8(algorithm));
+      integrity_hasher.Update(base::SysNSStringToUTF8(hash));
+    }
   }
   std::array<uint8_t, kIntegrityDictionaryDigestSize> digest;
   integrity_hasher.Finish(digest);
-  if (!std::equal(digest.begin(), digest.end(),
-                  kIntegrityDictionaryDigest.digest)) {
-    return false;
-  }
-  return true;
+  return std::equal(digest.begin(), digest.end(),
+                    kIntegrityDictionaryDigest.digest);
 }
 
 }  // namespace asar

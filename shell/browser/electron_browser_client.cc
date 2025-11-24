@@ -1269,9 +1269,9 @@ bool ElectronBrowserClient::WillInterceptWebSocket(
   if (!frame)
     return false;
 
+  auto* browser_context = frame->GetProcess()->GetBrowserContext();
   v8::Isolate* isolate = JavascriptEnvironment::GetIsolate();
   v8::HandleScope scope(isolate);
-  auto* browser_context = frame->GetProcess()->GetBrowserContext();
   auto* web_request = api::WebRequest::FromOrCreate(isolate, browser_context);
 
   // NOTE: Some unit test environments do not initialize
@@ -1346,7 +1346,7 @@ void ElectronBrowserClient::WillCreateURLLoaderFactory(
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
   v8::Isolate* isolate = JavascriptEnvironment::GetIsolate();
   v8::HandleScope scope(isolate);
-  auto* const web_request =
+  auto* web_request =
       api::WebRequest::FromOrCreate(isolate, browser_context);
   DCHECK(web_request);
 

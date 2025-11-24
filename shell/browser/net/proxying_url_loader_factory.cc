@@ -87,7 +87,7 @@ ProxyingURLLoaderFactory::InProgressRequest::InProgressRequest(
 ProxyingURLLoaderFactory::InProgressRequest::~InProgressRequest() {
   // This is important to ensure that no outstanding blocking requests continue
   // to reference state owned by this object.
-  if (info_) {
+  if (info_ && factory_->web_request_) {
     factory_->web_request_->OnRequestWillBeDestroyed(&info_.value());
   }
   if (on_before_send_headers_callback_) {
@@ -293,8 +293,10 @@ void ProxyingURLLoaderFactory::InProgressRequest::OnComplete(
   }
 
   target_client_->OnComplete(status);
-  factory_->web_request_->OnCompleted(&info_.value(), request_,
-                                      status.error_code);
+  if (factory_->web_request_) {
+    factory_->web_request_->OnCompleted(&info_.value(), request_,
+                                        status.error_code);
+  }
 
   // Deletes |this|.
   factory_->RemoveRequest(network_service_request_id_, request_id_);
@@ -725,8 +727,10 @@ void ProxyingURLLoaderFactory::InProgressRequest::OnRequestError(
     const network::URLLoaderCompletionStatus& status) {
   if (target_client_)
     target_client_->OnComplete(status);
-  factory_->web_request_->OnErrorOccurred(&info_.value(), request_,
-                                          status.error_code);
+  if (factory_->web_request_) {
+    factory_->web_request_->OnErrorOccurred(&info_.value(), request_,
+                                            status.error_code);
+  }
 
   // Deletes |this|.
   factory_->RemoveRequest(network_service_request_id_, request_id_);

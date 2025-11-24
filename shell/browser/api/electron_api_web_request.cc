@@ -353,7 +353,6 @@ const char* WebRequest::GetHumanReadableName() const {
 
 void WebRequest::Trace(cppgc::Visitor* visitor) const {
   gin::Wrappable<WebRequest>::Trace(visitor);
-  visitor->Trace(weak_factory_);
 }
 
 bool WebRequest::HasListener() const {
@@ -391,10 +390,9 @@ int WebRequest::HandleOnBeforeRequestResponseEvent(
   gin_helper::Dictionary details(isolate, v8::Object::New(isolate));
   FillDetails(&details, request_info, request, *new_url);
 
-  auto& allocation_handle = isolate->GetCppHeap()->GetAllocationHandle();
   ResponseCallback response = base::BindOnce(
       &WebRequest::OnBeforeRequestListenerResult,
-      gin::WrapPersistent(weak_factory_.GetWeakCell(allocation_handle)),
+      base::Unretained(this),
       request_info->id);
   info.listener.Run(gin::ConvertToV8(isolate, details), std::move(response));
   return net::ERR_IO_PENDING;

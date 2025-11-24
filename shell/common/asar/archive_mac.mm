@@ -17,6 +17,7 @@
 #include "base/files/file_util.h"
 #include "base/strings/sys_string_conversions.h"
 #include "shell/common/asar/asar_util.h"
+#include "shell/common/asar/integrity_digest.h"
 
 namespace asar {
 
@@ -41,6 +42,9 @@ std::optional<IntegrityPayload> Archive::HeaderIntegrity() const {
 
   // Integrity not provided
   if (!integrity)
+    return std::nullopt;
+
+  if (!IsIntegrityDictionaryValid(integrity))
     return std::nullopt;
 
   NSString* ns_relative_path =

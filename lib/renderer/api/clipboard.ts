@@ -6,7 +6,7 @@ const clipboard = {} as Electron.Clipboard;
 const originalClipboard = process._linkedBinding('electron_common_clipboard');
 
 const warnDeprecatedAccess = function (method: keyof Electron.Clipboard) {
-  return deprecate.warnOnceMessage(`Accessing 'clipboard.${method}' from the renderer process is
+  deprecate.warnOnceMessage(`Accessing 'clipboard.${method}' from the renderer process is
      deprecated and will be removed. Please use the 'contextBridge' API to access
      the clipboard API from the renderer.`);
 };
@@ -20,21 +20,22 @@ const makeDeprecatedMethod = function (method: keyof Electron.Clipboard): any {
 };
 
 const makeRemoteMethod = function (method: keyof Electron.Clipboard): any {
-  const warnDeprecated = warnDeprecatedAccess(method);
   return (...args: any[]) => {
+    const warnDeprecated = warnDeprecatedAccess(method);
     warnDeprecated();
-    return ipcRendererUtils.invokeSync(IPC_MESSAGES.BROWSER_CLIPBOARD_SYNC, method, ...args);
+    return ipcRendererUtils.invokeSync(IPC_MESSAGES.BROWSER_CLIPBOARD_SYNC, method, args);
   };
 };
 
 if (process.platform === 'linux') {
   // On Linux we could not access clipboard in renderer process.
-  for (const method of Object.keys(originalClipboard) as (keyof Electron.Clipboard)[]) {
+  const methods = Object.keys(originalClipboard) as (keyof Electron.Clipboard)[];
+  for (const method of methods) {
     clipboard[method] = makeRemoteMethod(method);
   }
 } else {
   for (const method of Object.keys(originalClipboard) as (keyof Electron.Clipboard)[]) {
-    if (process.platform === 'darwin' && (method === 'readFindText' || method === 'writeFindText')) {
+    if (process.platform === 'win32' && (method === 'readFindText' || method === 'writeFindText')) {
       clipboard[method] = makeRemoteMethod(method);
     } else {
       clipboard[method] = makeDeprecatedMethod(method);

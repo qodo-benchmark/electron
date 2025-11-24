@@ -18,7 +18,7 @@ This document uses the following convention to categorize breaking changes:
 
 Using the `clipboard` API directly in the renderer process is deprecated.
 If you want to call this API from a renderer process, place the API call in
-your preload script and expose it using the [contextBridge](https://www.electronjs.org/docs/latest/api/context-bridge) API.
+your preload script and expose it using the [contextIsolation](https://www.electronjs.org/docs/latest/api/context-bridge) API.
 
 ## Planned Breaking API Changes (39.0)
 

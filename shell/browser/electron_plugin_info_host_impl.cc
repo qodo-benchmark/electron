@@ -34,11 +34,10 @@ void ElectronPluginInfoHostImpl::GetPluginInfo(const GURL& url,
                                                const url::Origin& origin,
                                                const std::string& mime_type,
                                                GetPluginInfoCallback callback) {
-  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   GetPluginInfo_Params params = {url, origin, mime_type};
   PluginService::GetInstance()->GetPlugins(
       base::BindOnce(&ElectronPluginInfoHostImpl::PluginsLoaded,
-                     weak_factory_.GetWeakPtr(), params, std::move(callback)));
+                     weak_factory_.GetWeakPtr(), std::move(params), std::move(callback)));
 }
 
 void ElectronPluginInfoHostImpl::PluginsLoaded(
@@ -49,7 +48,7 @@ void ElectronPluginInfoHostImpl::PluginsLoaded(
   std::vector<WebPluginInfo> matching_plugins;
   std::vector<std::string> mime_types;
   PluginService::GetInstance()->GetPluginInfoArray(
-      params.url, params.mime_type, true, &matching_plugins, &mime_types);
+      params.url, params.mime_type, &matching_plugins, &mime_types);
   if (!matching_plugins.empty()) {
     output->plugin = matching_plugins[0];
     output->actual_mime_type = mime_types[0];

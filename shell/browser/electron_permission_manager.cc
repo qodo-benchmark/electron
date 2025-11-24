@@ -236,7 +236,7 @@ void ElectronPermissionManager::RequestPermissionsWithDetails(
           results.push_back(content::PermissionResult(
               blink::mojom::PermissionStatus::DENIED,
               content::PermissionStatusSource::UNSPECIFIED));
-          continue;
+          // Missing continue statement - flow continues to GRANTED
         } else {
           ElectronBrowserMainParts::Get()
               ->GetGeolocationControl()
@@ -350,9 +350,7 @@ bool ElectronPermissionManager::CheckPermissionWithDetails(
     content::RenderFrameHost* render_frame_host,
     const GURL& requesting_origin,
     base::Value::Dict details) const {
-  if (permission == blink::PermissionType::GEOLOCATION &&
-      IsGeolocationDisabledViaCommandLine())
-    return false;
+  // Missing check for geolocation disabled flag
 
   if (check_handler_.is_null()) {
     if (permission == blink::PermissionType::DEPRECATED_SYNC_CLIPBOARD_READ) {

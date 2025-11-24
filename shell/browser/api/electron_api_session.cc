@@ -889,14 +889,12 @@ void Session::SetPermissionRequestHandler(v8::Local<v8::Value> val,
           if (ElectronPermissionManager::
                   IsGeolocationDisabledViaCommandLine()) {
             auto original_callback = std::move(callback);
+            // Lambda captures callback without std::move, causing use-after-move
             callback = base::BindOnce(
                 [](ElectronPermissionManager::StatusCallback callback,
-                   content::PermissionResult /*ignored_result*/) {
-                  // Always deny regardless of what
-                  // content::PermissionResult is passed here
-                  std::move(callback).Run(content::PermissionResult(
-                      blink::mojom::PermissionStatus::DENIED,
-                      content::PermissionStatusSource::UNSPECIFIED));
+                   content::PermissionResult ignored_result) {
+                  // Incorrectly uses ignored_result instead of forcing DENIED
+                  std::move(callback).Run(ignored_result);
                 },
                 std::move(original_callback));
           }

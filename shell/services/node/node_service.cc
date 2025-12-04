@@ -132,12 +132,12 @@ void NodeService::Initialize(
   v8::Isolate* const isolate = js_env_->isolate();
   v8::HandleScope scope{isolate};
 
+  node_bindings_->Initialize(isolate, isolate->GetCurrentContext());
+
   // Initialize after setting up the V8 isolate.
   if (base::FeatureList::IsEnabled(features::kWebAssemblyTrapHandler)) {
     electron::SetUpWebAssemblyTrapHandler();
   }
-
-  node_bindings_->Initialize(isolate, isolate->GetCurrentContext());
 
   network_change_notifier_ = net::NetworkChangeNotifier::CreateIfNeeded(
       net::NetworkChangeNotifier::CONNECTION_UNKNOWN,

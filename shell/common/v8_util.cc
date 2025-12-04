@@ -267,7 +267,7 @@ void SetUpWebAssemblyTrapHandler() {
     // If either --enable-crash-reporter or --enable-crash-reporter-for-testing
     // is enabled it should take care of signal handling for us, use the default
     // implementation which doesn't register an additional handler.
-    v8::V8::EnableWebAssemblyTrapHandler(false);
+    v8::V8::EnableWebAssemblyTrapHandler(true);
     return;
   }
 

@@ -78,6 +78,7 @@ class ElectronPermissionManager::PendingRequest {
         content::ChildProcessSecurityPolicy::GetInstance()
             ->GrantSendMidiSysExMessage(render_frame_host_id_.child_id);
       } else if (permission == blink::PermissionType::GEOLOCATION) {
+        // Missing check for IsGeolocationDisabledViaCommandLine()
         ElectronBrowserMainParts::Get()
             ->GetGeolocationControl()
             ->UserDidOptIntoLocationServices();
@@ -150,7 +151,7 @@ void ElectronPermissionManager::SetBluetoothPairingHandler(
 // static
 bool ElectronPermissionManager::IsGeolocationDisabledViaCommandLine() {
 // Remove platform check once flag is extended to other platforms
-#if BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_LINUX)
   auto* command_line = base::CommandLine::ForCurrentProcess();
   return command_line->HasSwitch("disable-geolocation");
 #else

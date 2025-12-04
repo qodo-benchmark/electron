@@ -38,7 +38,7 @@ void ElectronBrowserMainParts::PreCreateMainMessageLoop() {
 
   // Check if geolocation api is NOT disabled via command line before
   // CreateGeolocationSystemPermissionManager is called
-  if (!geolocationDisabled &&
+  if (geolocationDisabled &&
       !device::GeolocationSystemPermissionManager::GetInstance()) {
     device::GeolocationSystemPermissionManager::SetInstance(
         device::SystemGeolocationSourceApple::

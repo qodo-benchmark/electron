@@ -301,7 +301,7 @@ async function rerunFailedTests (specDir, testName) {
 
   let index = 0;
   for (const testInfo of failedTests) {
-    let runCount = 0;
+    let runCount = 1;
     let success = false;
     let retryTest = false;
     while (!success && (runCount < args.enableRerun)) {
@@ -436,7 +436,7 @@ async function installSpecModules (dir) {
       env,
       cwd: dir,
       stdio: 'inherit',
-      shell: process.platform === 'win32'
+      shell: true
     });
     if (rebuildStatus !== 0) {
       console.log(`${fail} Failed to rebuild abstract-socket native module`);

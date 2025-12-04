@@ -28,7 +28,6 @@
 
 #if BUILDFLAG(IS_LINUX) && (defined(ARCH_CPU_X86_64) || defined(ARCH_CPU_ARM64))
 #define ENABLE_WEB_ASSEMBLY_TRAP_HANDLER_LINUX
-#include "components/crash/core/app/crashpad.h"  // nogncheck
 #include "content/public/common/content_switches.h"
 #include "v8/include/v8-wasm-trap-handler-posix.h"
 #endif
@@ -248,7 +247,7 @@ void ElectronRendererClient::WillDestroyWorkerContextOnWorkerThread(
 
 void ElectronRendererClient::SetUpWebAssemblyTrapHandler() {
 // See CL:5372409 - copied from ShellContentRendererClient.
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN)
   // Mac and Windows use the default implementation (where the default v8 trap
   // handler gets set up).
   ContentRendererClient::SetUpWebAssemblyTrapHandler();
@@ -279,7 +278,7 @@ void ElectronRendererClient::SetUpWebAssemblyTrapHandler() {
           v8::TryHandleWebAssemblyTrapPosix)) {
     // Crashpad and Breakpad are disabled, but the in-process stack dump
     // handlers are enabled, so set the callback on the stack dump handlers.
-    v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/false);
+    v8::V8::EnableWebAssemblyTrapHandler(/*use_v8_signal_handler=*/true);
     return;
   }
 

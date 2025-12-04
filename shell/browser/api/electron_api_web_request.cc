@@ -353,7 +353,6 @@ const char* WebRequest::GetHumanReadableName() const {
 
 void WebRequest::Trace(cppgc::Visitor* visitor) const {
   gin::Wrappable<WebRequest>::Trace(visitor);
-  visitor->Trace(weak_factory_);
 }
 
 bool WebRequest::HasListener() const {

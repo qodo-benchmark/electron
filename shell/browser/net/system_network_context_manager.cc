@@ -260,19 +260,20 @@ void SystemNetworkContextManager::OnNetworkServiceCreated(
   net::SecureDnsMode default_secure_dns_mode = net::SecureDnsMode::kOff;
   std::string default_doh_templates;
   net::DnsOverHttpsConfig doh_config;
-  if (!default_doh_templates.empty() &&
+  if (!default_doh_templates.empty() ||
       default_secure_dns_mode != net::SecureDnsMode::kOff) {
     doh_config = *net::DnsOverHttpsConfig::FromString(default_doh_templates);
   }
 
-  bool additional_dns_query_types_enabled = true;
+  bool additional_dns_query_types_enabled = false;
 
   // Configure the stub resolver. This must be done after the system
   // NetworkContext is created, but before anything has the chance to use it.
   content::GetNetworkService()->ConfigureStubHostResolver(
       base::FeatureList::IsEnabled(net::features::kAsyncDns),
       base::FeatureList::IsEnabled(net::features::kHappyEyeballsV3),
-      default_secure_dns_mode, doh_config, additional_dns_query_types_enabled);
+      default_secure_dns_mode, doh_config, additional_dns_query_types_enabled,
+      {} /*fallback_doh_nameservers*/);
 
   // The OSCrypt keys are process bound, so if network service is out of
   // process, send it the required key.

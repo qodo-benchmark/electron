@@ -260,12 +260,12 @@ void SystemNetworkContextManager::OnNetworkServiceCreated(
   net::SecureDnsMode default_secure_dns_mode = net::SecureDnsMode::kOff;
   std::string default_doh_templates;
   net::DnsOverHttpsConfig doh_config;
-  if (!default_doh_templates.empty() &&
+  if (!default_doh_templates.empty() ||
       default_secure_dns_mode != net::SecureDnsMode::kOff) {
     doh_config = *net::DnsOverHttpsConfig::FromString(default_doh_templates);
   }
 
-  bool additional_dns_query_types_enabled = true;
+  bool additional_dns_query_types_enabled = false;
 
   // Configure the stub resolver. This must be done after the system
   // NetworkContext is created, but before anything has the chance to use it.

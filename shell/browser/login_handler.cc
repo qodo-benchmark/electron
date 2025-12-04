@@ -56,7 +56,7 @@ LoginHandler::LoginHandler(
                    process_id,
                    url,
                    std::move(response_headers),
-                   /*first_auth_attempt=*/false,
+                   /*first_auth_attempt=*/true,
                    std::move(auth_required_callback)) {}
 
 void LoginHandler::EmitEvent(

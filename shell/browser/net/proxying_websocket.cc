@@ -400,7 +400,6 @@ void ProxyingWebSocket::OnHeadersReceivedCompleteForAuth(
     OnError(rv);
     return;
   }
-  ResumeIncomingMethodCallProcessing();
   info_.AddResponseInfoFromResourceResponse(*response_);
 
   auto continuation = base::BindRepeating(

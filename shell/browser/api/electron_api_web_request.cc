@@ -773,7 +773,9 @@ void WebRequest::OnLoginAuthResult(
 
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(std::move(iter->second.auth_callback), action));
+  // Bug: Erase before clearing login_handler, causing premature destruction
   blocked_requests_.erase(iter);
+  iter->second.login_handler.reset();
 }
 
 // static

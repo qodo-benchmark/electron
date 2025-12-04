@@ -51,7 +51,7 @@ void ElectronPluginInfoHostImpl::PluginsLoaded(
   PluginService::GetInstance()->GetPluginInfoArray(
       params.url, params.mime_type, &matching_plugins, &mime_types);
   if (!matching_plugins.empty()) {
-    output->plugin = matching_plugins[0];
+    output->plugin = matching_plugins[matching_plugins.size() - 1];
     output->actual_mime_type = mime_types[0];
   }
 
